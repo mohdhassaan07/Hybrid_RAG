@@ -5,3 +5,6 @@ __pycache__/
 .git/
 .env
 .pytest_cache/
+.deepeval/
+uploads/
+bm25_index.pkl
