@@ -1,6 +1,6 @@
 """
 Hybrid RAG Query Dashboard
-Run with: streamlit run dashboard.py
+From backend/ run: uv run streamlit run ../frontend/streamlit/dashboard.py
 """
 
 import streamlit as st

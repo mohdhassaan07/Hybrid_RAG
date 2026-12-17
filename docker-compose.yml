@@ -10,7 +10,7 @@ services:
     restart: unless-stopped
 
   seed:
-    build: .
+    build: ./backend
     command: python seed.py
     environment:
       QDRANT_URL: http://qdrant:6333
@@ -23,7 +23,7 @@ services:
       - qdrant
 
   api:
-    build: .
+    build: ./backend
     command: uvicorn main:app --host 0.0.0.0 --port 8000
     ports:
       - "8000:8000"
@@ -40,18 +40,28 @@ services:
     restart: unless-stopped
 
   frontend:
-    build: .
-    command: streamlit run dashboard.py --server.address 0.0.0.0 --server.port 8501
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      API_BASE_URL: http://api:8000
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  streamlit:
+    build: ./backend
+    command: streamlit run streamlit/dashboard.py --server.address 0.0.0.0 --server.port 8501
     ports:
       - "8501:8501"
     environment:
-      API_BASE_URL: http://api:8000
       QDRANT_URL: http://qdrant:6333
       BM25_INDEX_PATH: /app/data/bm25_index.pkl
     env_file:
       - .env
     volumes:
       - bm25_data:/app/data
+      - ./frontend/streamlit:/app/streamlit:ro
     depends_on:
       - api
     restart: unless-stopped
