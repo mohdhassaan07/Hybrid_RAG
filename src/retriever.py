@@ -19,7 +19,7 @@ embeddings = GoogleGenerativeAIEmbeddings(model="gemini-embedding-2-preview")
 
 QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
 BM25_INDEX_PATH = Path(os.getenv("BM25_INDEX_PATH", "bm25_index.pkl"))
-COLLECTION_NAME = "hybrid_rag2"
+COLLECTION_NAME = "hybrid_rag"
 
 
 STOP_WORDS = {

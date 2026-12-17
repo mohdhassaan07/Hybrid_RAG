@@ -34,7 +34,7 @@ GROQ_API_KEY=your_groq_api_key
 | `LANGSMITH_API_KEY` | Required when sending traces or evaluation feedback to LangSmith. |
 | `LANGSMITH_PROJECT` | Optional project name for traces. The online evaluation worker uses a project ID configured in its source. |
 
-**Align the Qdrant collection before running either setup.** The current checkout writes to `hybrid_rag` in [ingestion.py](src/ingestion.py) and reads from `hybrid_rag2` in [retriever.py](src/retriever.py). For a fresh setup, set `COLLECTION_NAME = "hybrid_rag"` in `src/retriever.py` so both paths use the seeded collection. If you already have data, confirm which collection holds your documents and make both paths use it.
+Ingestion and retrieval both use the `hybrid_rag` Qdrant collection.
 
 ## Run with Docker Compose
 
@@ -176,3 +176,13 @@ hybrid_RAG/
 `pyproject.toml` declares dependencies and `uv.lock` pins the environment used by Compose and `uv sync --locked`. `requirements.txt` is a generated dependency export. When changing retrieval or prompts, run the sample question and the golden dataset evaluation with the same indexed corpus so the results are comparable.
 
 The author listed in `pyproject.toml` is [mohdhassaan07](https://github.com/mohdhassaan07). This repository currently has no license file.
+
+$ec2Ip = "13.63.234.115"
+$key = "$env:USERPROFILE\Downloads\hybrid-rag.pem"
+$archive = "$env:TEMP\hybrid-rag.tar.gz"
+
+git -C D:\GenAI\hybrid_RAG archive --format=tar.gz --output="$archive" HEAD
+scp -i "$key" "$archive" "ubuntu@${ec2Ip}:/home/ubuntu/hybrid-rag.tar.gz"
+ssh -i "$key" -L 127.0.0.1:8501:127.0.0.1:8501 "ubuntu@$ec2Ip"
+
+ssh -o ExitOnForwardFailure=yes -i "$env:USERPROFILE\Downloads\hybrid-rag.pem" -N -L 127.0.0.1:18501:127.0.0.1:8501 ubuntu@13.63.234.115
