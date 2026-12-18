@@ -1,13 +1,13 @@
 # Hybrid RAG
 
-Hybrid RAG is a document question-answering project. It indexes PDFs, text files, and pasted text, then combines BM25 keyword search with Qdrant vector search. Answers include numbered citations, source excerpts, and a model-reported confidence score. Use the Next.js workspace to upload sources, ask questions and review citations. The original Streamlit dashboard remains available alongside it.
+Hybrid RAG is a document question-answering project. It indexes PDFs, text files, and pasted text, then combines BM25 keyword search with Qdrant vector search. Answers include numbered citations, source excerpts, and a model-reported confidence score. Use the Next.js workspace to upload sources, ask questions and review citations.
 
 ## How it works
 
 1. **Load and normalize.** `pypdf` extracts text page by page, and the text loader splits UTF-8 `.txt` files into blocks. The loader records the source, page or block number, and any detected section heading.
 2. **Chunk and index.** The pipeline combines recursive character chunks (1,000 characters with 200 characters of overlap) with Markdown header chunks (`#` and `##`). When the Qdrant collection already exists, ingestion skips chunks with cosine similarity above `0.95` against the closest stored chunk. New chunks receive deterministic IDs and are indexed in Qdrant and a local BM25 pickle. Gemini `gemini-embedding-2-preview` supplies the embeddings.
 3. **Retrieve and rerank.** BM25 returns up to 20 positive-scoring keyword matches and Qdrant returns up to five vector matches. Reciprocal Rank Fusion (`k=60`) merges the rankings by chunk ID and keeps up to six candidates. Groq `openai/gpt-oss-120b` scores each candidate for relevance and keeps up to three.
-4. **Generate and cite.** The same Groq model generates a structured answer from the numbered passages. The application resolves cited passage numbers to excerpts and source metadata. For scores below `0.5`, the response includes relevant fragments and missing information. The Streamlit dashboard’s confidence breakdown uses heuristics derived from the response. The evaluation tools score quality separately.
+4. **Generate and cite.** The same Groq model generates a structured answer from the numbered passages. The application resolves cited passage numbers to excerpts and source metadata. For scores below `0.5`, the response includes relevant fragments and missing information. The evaluation tools score quality separately.
 
 ## Prerequisites
 
@@ -52,16 +52,13 @@ The one-shot `seed` service waits for Qdrant and indexes the bundled [sample PDF
 | Service | Address |
 | --- | --- |
 | Next.js workspace | [http://localhost:3000](http://localhost:3000) |
-| Streamlit dashboard | [http://localhost:8501](http://localhost:8501) |
 | Interactive API reference | [http://localhost:8000/docs](http://localhost:8000/docs) |
 | Qdrant dashboard | [http://localhost:6333/dashboard](http://localhost:6333/dashboard) |
 | Qdrant gRPC | `localhost:6334` |
 
-Try asking **Which two projects does the guide recommend building if there is time for only two?** in either interface. In Next.js, choose **Add source** to upload a PDF, a TXT file or pasted text. **Knowledge base** lists sources from BM25. Click a citation to open its excerpt. The current tab keeps up to 30 answers in memory until reload. Questions are independent.
+Try asking **Which two projects does the guide recommend building if there is time for only two?** in the Next.js workspace. Choose **Add source** to upload a PDF, a TXT file or pasted text. **Knowledge base** lists sources from BM25. Click a citation to open its excerpt. The current tab keeps up to 30 answers in memory until reload. Questions are independent.
 
-Streamlit uses the backend Python environment and calls the retriever directly. Compose mounts `frontend/streamlit` read-only in the Streamlit service.
-
-Stop the stack with `docker compose down`. The `qdrant_data` and `bm25_data` volumes retain the indexes across container recreation. Uploaded originals are saved in `uploads/` inside the API container and can be lost when that container is removed. Citations still carry indexed excerpts and source metadata. Opening the original file from the dashboard depends on whether the dashboard process and browser can access its path.
+Stop the stack with `docker compose down`. The `qdrant_data` and `bm25_data` volumes retain the indexes across container recreation. Uploaded originals are saved in `uploads/` inside the API container and can be lost when that container is removed. Citations still carry indexed excerpts and source metadata.
 
 ## Run locally
 
@@ -87,14 +84,7 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000). Use `npm run typecheck` and `npm run build` in `frontend/` to verify production changes.
 
-### Streamlit
-
-```sh
-cd backend
-uv run streamlit run ../frontend/streamlit/dashboard.py --server.port 8501
-```
-
-The local Python processes share `backend/bm25_index.pkl`. Compose has its own BM25 volume. Use one setup at a time to avoid port conflicts and mismatched indexes.
+The seed job and API share `backend/bm25_index.pkl`. Compose has its own BM25 volume. Use one setup at a time to avoid port conflicts and mismatched indexes.
 
 ## API reference
 
@@ -163,7 +153,7 @@ The worker polls LangSmith every 60 seconds and writes DeepEval faithfulness, an
 | `bm25_index.pkl` is missing | Run ingestion or seeding and confirm the query process reads the path written by ingestion. Each process must see the same index file. If Qdrant already contains the documents, duplicate detection can skip the entire batch and leave the missing BM25 file unrepaired. A fresh Qdrant collection and BM25 path let you rebuild together while preserving existing data. |
 | A source is missing from the knowledge base | The list reads BM25. Older Qdrant-only entries do not get backfilled. New uploads merge chunks by ID, so give different documents distinct filenames or source labels. |
 | A scanned PDF yields little or no content | PDF processing uses text extraction. Run OCR first or upload an extracted `.txt` file. |
-| The API or dashboard reports a provider error | Check the key, access to the model, connectivity, and rate limits. Each question may make several Groq calls because reranking scores candidates individually. |
+| The API reports a provider error | Check the key, access to the model, connectivity, and rate limits. Each question may make several Groq calls because reranking scores candidates individually. |
 
 The API and Qdrant service ship without application authentication in the provided Compose configuration. Keep the stack on a trusted network and use only trusted BM25 pickle files. Uploaded files and raw text can appear in excerpts and traces.
 
@@ -183,7 +173,6 @@ hybrid_RAG/
 │   └── Dockerfile
 ├── frontend/
 │   ├── app/                   # Next.js workspace and API proxy
-│   ├── streamlit/dashboard.py # Original Python dashboard
 │   ├── package.json
 │   ├── package-lock.json
 │   └── Dockerfile

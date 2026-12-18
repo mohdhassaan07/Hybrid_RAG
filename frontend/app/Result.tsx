@@ -74,7 +74,7 @@ export default function Result({ answer }: { answer: Answer }) {
           <p>{c.excerpt}</p>
         </details>
       ))}
-      {relevant_chunks.length > 0 && (
+      {/* {relevant_chunks.length > 0 && (
         <details className="chunks">
           <summary><FileText size={17} /> Retrieved passages ({relevant_chunks.length})<ChevronDown size={17} /></summary>
           {relevant_chunks.map(({ metadata, page_content }, i) => (
@@ -85,7 +85,7 @@ export default function Result({ answer }: { answer: Answer }) {
             </section>
           ))}
         </details>
-      )}
+      )} */}
     </article>
   );
 }

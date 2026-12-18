@@ -49,23 +49,6 @@ services:
       - api
     restart: unless-stopped
 
-  streamlit:
-    build: ./backend
-    command: streamlit run streamlit/dashboard.py --server.address 0.0.0.0 --server.port 8501
-    ports:
-      - "8501:8501"
-    environment:
-      QDRANT_URL: http://qdrant:6333
-      BM25_INDEX_PATH: /app/data/bm25_index.pkl
-    env_file:
-      - .env
-    volumes:
-      - bm25_data:/app/data
-      - ./frontend/streamlit:/app/streamlit:ro
-    depends_on:
-      - api
-    restart: unless-stopped
-
 volumes:
   qdrant_data:
   bm25_data:
