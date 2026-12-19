@@ -2,7 +2,6 @@
 name = "hybridrag"
 version = "0.1.0"
 description = "Hybrid RAG pipeline with multiple chunking strategies"
-readme = "README.md"
 authors = [
     { name = "mohdhassaan07", email = "mohdhassaan837@gmail.com" }
 ]
@@ -24,6 +23,7 @@ dependencies = [
     "deepeval>=4.3.3",
     "openai>=3.45.0",
     "langsmith>=0.14.11",
+    "tiktoken>=0.11.0",
 ]
 
 [build-system]

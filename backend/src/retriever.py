@@ -154,8 +154,7 @@ def cross_encoder_reranker(query, chunks):
         system_prompt = f"""
     rate the relevence of the following chunk to the given query on a scale of 1 to 5.
     your response should only be a number between 1 and 5.
-    1. query: {query}
-    2. chunk: {chunk.page_content}
+
     """
         res = client.chat.completions.create(
             model="openai/gpt-oss-120b",

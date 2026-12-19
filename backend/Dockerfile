@@ -29,6 +29,9 @@ COPY pyproject.toml uv.lock ./
 # Install dependencies (without the project itself)
 RUN uv sync --frozen --no-install-project
 
+# Cache the GPT-OSS vocabulary so the first question needs no tokenizer download.
+RUN python -c "import tiktoken; tiktoken.get_encoding('o200k_harmony')"
+
 # Copy project files
 COPY . .
 

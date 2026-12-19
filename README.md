@@ -96,6 +96,8 @@ The seed job and API share `backend/bm25_index.pkl`. Compose has its own BM25 vo
 | `POST` | `/v1/ingest/text` | Accepts JSON with `text` and an optional `source_label` (defaults to `inline_text`). Returns `indexed` and `message`. Use a distinct label for each source. |
 | `POST` | `/v1/ask` | Accepts `query` as a URL query parameter. Returns the answer, citations, confidence, and retrieved passages. |
 
+Questions can contain up to 2,000 characters before trimming and 256 GPT-OSS tokens after trimming. The API returns HTTP 422 for blank or oversized questions before retrieval starts. These limits apply to the question only. The first local request downloads the tokenizer vocabulary if needed. Docker caches it during the image build.
+
 These examples use PowerShell. On macOS or Linux, use `curl` in place of `curl.exe` for the file upload and query examples. Swagger UI supports all operations.
 
 ```powershell
